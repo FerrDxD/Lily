@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { IconEye, IconEyeOff } from './icon';
 
-export function LoginForm({ hasError }: { hasError: boolean }) {
+export function LoginForm({ hasError }: { hasError: string | null }) {
   const [visible, setVisible] = useState(false);
   const [busy, setBusy] = useState(false);
 
@@ -34,7 +34,11 @@ export function LoginForm({ hasError }: { hasError: boolean }) {
         </button>
       </div>
 
-      {hasError ? (
+      {hasError === 'throttle' ? (
+        <p role="alert" className="text-meta text-danger">
+          terlalu banyak percobaan. tunggu sebentar, lalu coba lagi.
+        </p>
+      ) : hasError ? (
         <p role="alert" className="text-meta text-danger">
           passphrase tidak cocok. coba lagi ya.
         </p>

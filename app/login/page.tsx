@@ -27,7 +27,7 @@ export default async function LoginPage({
           </p>
         </div>
 
-        <LoginForm hasError={Boolean(e)} />
+        <LoginForm hasError={e ?? null} />
 
         <p className="mt-10 text-center text-caption leading-relaxed text-ink-muted">
           satu passphrase, satu ruang. tidak ada akun lain di sini.

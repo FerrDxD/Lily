@@ -15,6 +15,8 @@ type Job = {
   created_at: string;
 };
 
+type LastBackup = { path: string; date: string } | null;
+
 const KIND_LABEL: Record<string, string> = {
   summarize: 'ringkasan',
   facts: 'fakta',
@@ -25,6 +27,7 @@ export default function MemoryPage() {
   const [facts, setFacts] = useState<Fact[]>([]);
   const [summaries, setSummaries] = useState<Summary[]>([]);
   const [jobs, setJobs] = useState<Job[]>([]);
+  const [lastBackup, setLastBackup] = useState<LastBackup>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [expanded, setExpanded] = useState<string | null>(null);
@@ -41,6 +44,7 @@ export default function MemoryPage() {
       setFacts(data.facts ?? []);
       setSummaries(data.summaries ?? []);
       setJobs(data.jobs ?? []);
+      setLastBackup(data.lastBackup ?? null);
     } catch (err: unknown) {
       if (active.current) {
         setError(err instanceof Error ? err.message : 'gagal memuat memori');
@@ -82,13 +86,21 @@ export default function MemoryPage() {
           title="memori"
           backHref="/chat"
           right={
-            <button
-              type="button"
-              onClick={() => void load()}
-              className="flex h-11 items-center rounded-full px-3 text-label font-medium text-ink-muted"
-            >
-              segarkan
-            </button>
+            <>
+              <span className="hidden text-right text-caption leading-tight text-ink-muted sm:block">
+                backup terakhir
+                <span className="block opacity-80">
+                  {lastBackup ? formatFullDate(`${lastBackup.date}T03:00:00`) : 'belum ada'}
+                </span>
+              </span>
+              <button
+                type="button"
+                onClick={() => void load()}
+                className="flex h-11 items-center rounded-full px-3 text-label font-medium text-ink-muted"
+              >
+                segarkan
+              </button>
+            </>
           }
         />
 

@@ -197,3 +197,113 @@ export async function getMessageCountSince(iso: string): Promise<number> {
 
   return count ?? 0;
 }
+
+export async function getAllMessages(): Promise<MessageRow[]> {
+  const sb = supabaseAdmin();
+  const { data, error } = await sb
+    .from('messages')
+    .select('id, role, content, summarized_at, created_at')
+    .order('created_at', { ascending: true });
+
+  if (error) {
+    throw new Error(`Gagal memuat pesan untuk ekspor: ${error.message}`);
+  }
+
+  return (data ?? []).map((row: Record<string, unknown>) => ({
+    id: String(row.id),
+    role: row.role as 'user' | 'assistant',
+    content: String(row.content),
+    created_at: String(row.created_at),
+  }));
+}
+
+export async function getAllFacts(): Promise<FactRow[]> {
+  const sb = supabaseAdmin();
+  const { data, error } = await sb
+    .from('facts')
+    .select('id, key, value, updated_at')
+    .order('updated_at', { ascending: true });
+
+  if (error) {
+    throw new Error(`Gagal memuat fakta untuk ekspor: ${error.message}`);
+  }
+
+  return (data ?? []).map((row: Record<string, unknown>) => ({
+    id: String(row.id),
+    key: String(row.key),
+    value: String(row.value),
+    updated_at: String(row.updated_at),
+  }));
+}
+
+export async function getAllSummaries(): Promise<SummaryRow[]> {
+  const sb = supabaseAdmin();
+  const { data, error } = await sb
+    .from('summaries')
+    .select('id, content, covers_until, created_at')
+    .order('created_at', { ascending: true });
+
+  if (error) {
+    throw new Error(`Gagal memuat ringkasan untuk ekspor: ${error.message}`);
+  }
+
+  return (data ?? []).map((row: Record<string, unknown>) => ({
+    id: String(row.id),
+    content: String(row.content),
+    covers_until: String(row.covers_until),
+    created_at: String(row.created_at),
+  }));
+}
+
+/** Kuota berbasis jendela tetap di DB, bukan memori proses (AGENTS.md §8). */
+export async function consumeQuota(
+  key: string,
+  max: number,
+  windowMs: number
+): Promise<boolean> {
+  const sb = supabaseAdmin();
+  const windowStart = new Date(Math.floor(Date.now() / windowMs) * windowMs).toISOString();
+
+  const { data: existing } = await sb
+    .from('rate_limits')
+    .select('count')
+    .eq('key', key)
+    .eq('window_start', windowStart)
+    .maybeSingle();
+
+  const next = (existing?.count ?? 0) + 1;
+
+  const { error } = await sb
+    .from('rate_limits')
+    .upsert({ key, window_start: windowStart, count: next }, { onConflict: 'key,window_start' });
+
+  if (error) return true;
+
+  return next <= max;
+}
+
+export async function countLoginAttempts(ip: string, windowMs: number): Promise<number> {
+  const sb = supabaseAdmin();
+  const since = new Date(Date.now() - windowMs).toISOString();
+  const { count, error } = await sb
+    .from('login_attempts')
+    .select('*', { head: true, count: 'exact' })
+    .eq('ip', ip)
+    .gt('attempted_at', since);
+
+  if (error) return 0;
+
+  return count ?? 0;
+}
+
+export async function recordLoginAttempt(ip: string): Promise<void> {
+  const sb = supabaseAdmin();
+  await sb.from('login_attempts').insert({ ip });
+}
+
+export async function pruneOldRecords(retentionDays = 30): Promise<void> {
+  const sb = supabaseAdmin();
+  const cutoff = new Date(Date.now() - retentionDays * 24 * 60 * 60 * 1000).toISOString();
+  await sb.from('login_attempts').delete().lt('attempted_at', cutoff);
+  await sb.from('rate_limits').delete().lt('window_start', cutoff);
+}

@@ -8,6 +8,7 @@ import {
   getUnsummarizedCount,
   getLastFactJobCreatedAt,
   getMessageCountSince,
+  consumeQuota,
 } from '@/lib/db/queries';
 import { loadActivePersona } from '@/lib/persona/active';
 import { NIMChatModel, ChatError } from '@/lib/model/nim';
@@ -23,6 +24,8 @@ const bodySchema = z.object({
 const MAX_CONTEXT_MESSAGES = 20;
 const SUMMARIZE_EVERY = 30;
 const FACTS_EVERY = 20;
+const RATE_LIMIT_MAX = 60;
+const RATE_LIMIT_WINDOW_MS = 60 * 60 * 1000;
 
 function sse(data: unknown): string {
   return `data: ${JSON.stringify(data)}\n\n`;
@@ -42,6 +45,19 @@ export async function POST(request: Request): Promise<Response> {
   }
 
   const userMessage = parse.data.message;
+
+  // Kuota 60 pesan/jam dijaga di DB, bukan memori proses (serverless tanpa state).
+  if (!(await consumeQuota('chat', RATE_LIMIT_MAX, RATE_LIMIT_WINDOW_MS))) {
+    return new Response(
+      sse({
+        type: 'error',
+        code: 'RATE_LIMIT',
+        retryable: true,
+        message: 'cepat sekali. tunggu sebentar, lalu coba lagi ya.',
+      }),
+      { headers: { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache' } }
+    );
+  }
 
   const embedder = new NIMEmbedder();
   const model = new NIMChatModel();

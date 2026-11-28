@@ -245,6 +245,13 @@ export default function ChatPage() {
                     {item.label}
                   </a>
                 ))}
+                <a
+                  href="/api/export"
+                  onClick={() => setMenuOpen(false)}
+                  className="flex h-11 items-center rounded-xl px-3 text-body text-ink transition-colors active:bg-overlay"
+                >
+                  ekspor json
+                </a>
                 <div className="mx-2 my-1 h-px bg-hairline" />
                 <form action="/api/logout" method="post">
                   <button
