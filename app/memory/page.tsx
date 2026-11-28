@@ -1,6 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { IconAlert, IconChevron, IconDelete } from '@/components/icon';
+import { TopBar } from '@/components/top-bar';
 
 type Fact = { id: string; key: string; value: string; updated_at: string };
 type Summary = { id: string; content: string; covers_until: string; created_at: string };
@@ -13,28 +15,36 @@ type Job = {
   created_at: string;
 };
 
+const KIND_LABEL: Record<string, string> = {
+  summarize: 'ringkasan',
+  facts: 'fakta',
+  embed: 'embedding',
+};
+
 export default function MemoryPage() {
   const [facts, setFacts] = useState<Fact[]>([]);
   const [summaries, setSummaries] = useState<Summary[]>([]);
   const [jobs, setJobs] = useState<Job[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [expanded, setExpanded] = useState<string | null>(null);
   const active = useRef(true);
 
   const load = useCallback(async () => {
     try {
       setLoading(true);
+      setError(null);
       const res = await fetch('/api/memory');
-      if (!res.ok || !active.current) throw new Error('Gagal memuat memori');
+      if (!res.ok) throw new Error('gagal memuat memori');
       const data = await res.json();
-      if (active.current) {
-        setFacts(data.facts ?? []);
-        setSummaries(data.summaries ?? []);
-        setJobs(data.jobs ?? []);
-      }
+      if (!active.current) return;
+      setFacts(data.facts ?? []);
+      setSummaries(data.summaries ?? []);
+      setJobs(data.jobs ?? []);
     } catch (err: unknown) {
-      if (active.current)
-        setError(err instanceof Error ? err.message : 'Gagal memuat memori');
+      if (active.current) {
+        setError(err instanceof Error ? err.message : 'gagal memuat memori');
+      }
     } finally {
       if (active.current) setLoading(false);
     }
@@ -53,129 +63,215 @@ export default function MemoryPage() {
   }, [load]);
 
   const deleteFact = async (id: string) => {
-    if (!confirm('Hapus fakta ini?')) return;
+    if (!confirm('hapus fakta ini?')) return;
     try {
       const res = await fetch(`/api/memory/facts/${id}`, { method: 'DELETE' });
-      if (!res.ok) throw new Error('Gagal menghapus fakta');
-      await load();
+      if (!res.ok) throw new Error('gagal menghapus fakta');
+      setFacts((prev) => prev.filter((f) => f.id !== id));
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Gagal menghapus fakta');
+      setError(err instanceof Error ? err.message : 'gagal menghapus fakta');
     }
   };
 
+  const failedJobs = jobs.filter((j) => j.status === 'failed');
+
   return (
-    <main className="flex min-h-dvh flex-col border-t border-border">
-      <header className="flex h-14 items-center justify-between border-b border-border px-4 bg-surface">
-        <span className="font-medium">Memori</span>
-        <button
-          onClick={() => void load()}
-          className="text-sm text-muted hover:text-text transition-colors"
-        >
-          segarkan
-        </button>
-      </header>
+    <div className="flex min-h-dvh justify-center bg-canvas text-ink">
+      <div className="flex w-full max-w-[480px] flex-col bg-canvas pt-safe pb-safe">
+        <TopBar
+          title="memori"
+          backHref="/chat"
+          right={
+            <button
+              type="button"
+              onClick={() => void load()}
+              className="flex h-11 items-center rounded-full px-3 text-label font-medium text-ink-muted"
+            >
+              segarkan
+            </button>
+          }
+        />
 
-      <div className="flex flex-1 overflow-y-auto px-4 py-6">
-        {loading && (
-          <div className="flex flex-col items-center justify-center h-full text-center text-muted">
-            <p>memuat memori…</p>
-          </div>
-        )}
-
-        {!loading && (
-          <>
-            <section className="mb-8">
-              <h2 className="text-sm font-medium text-muted mb-3">Fakta</h2>
-              {facts.length === 0 ? (
-                <p className="text-sm text-muted">Belum ada fakta yang tersimpan.</p>
-              ) : (
-                <ul className="space-y-2">
-                  {facts.map((f) => (
-                    <li key={f.id} className="flex items-center justify-between p-3 rounded-xl border border-border bg-surface">
-                      <div>
-                        <p className="text-sm font-medium">{f.key}</p>
-                        <p className="text-sm text-text break-words">{f.value}</p>
-                        <p className="text-xs text-muted">
-                          diperbarui {new Date(f.updated_at).toLocaleDateString('id-ID')}
-                        </p>
-                      </div>
-                      <button
-                        onClick={() => deleteFact(f.id)}
-                        className="text-xs text-danger underline underline-offset-2 hover:text-danger/80"
-                      >
-                        hapus
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
+        <div className="flex flex-col gap-5 px-4 py-5">
+          {failedJobs.length > 0 ? (
+            <section
+              role="alert"
+              className="flex items-center justify-between gap-3 rounded-card border border-danger bg-surface p-3.5 px-4"
+            >
+              <div className="flex min-w-0 items-center gap-3">
+                <IconAlert className="h-4 w-4 shrink-0 text-danger" />
+                <p className="truncate text-body text-ink">
+                  {failedJobs.length} job memori gagal disinkronkan
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => void load()}
+                className="flex h-11 shrink-0 items-center rounded-full px-3 text-label font-medium text-danger"
+              >
+                coba lagi
+              </button>
             </section>
+          ) : null}
 
-            <section className="mb-8">
-              <h2 className="text-sm font-medium text-muted mb-3">Ringkasan</h2>
-              {summaries.length === 0 ? (
-                <p className="text-sm text-muted">Belum ada ringkasan.</p>
-              ) : (
-                <ul className="space-y-3">
-                  {summaries.map((s) => (
-                    <li key={s.id} className="p-3 rounded-xl border border-border bg-surface text-sm leading-relaxed">
-                      {s.content}
-                      <p className="text-xs text-muted mt-1">
-                        mencakup hingga{' '}
-                        {new Date(s.covers_until).toLocaleDateString('id-ID')}
-                      </p>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
+          {error ? (
+            <p role="alert" className="rounded-card border border-danger px-4 py-3 text-meta text-danger">
+              {error}
+            </p>
+          ) : null}
 
-            <section>
-              <h2 className="text-sm font-medium text-muted mb-3">
-                Status Job Memori
-              </h2>
-              {jobs.length === 0 ? (
-                <p className="text-sm text-muted">Belum ada job memori.</p>
+          <section className="flex flex-col">
+            <div className="flex items-center justify-between px-1 pb-2">
+              <h2 className="text-meta tracking-wider text-ink-muted">fakta tersimpan</h2>
+              <span className="text-caption text-ink-muted">
+                {loading ? '…' : `${facts.length} catatan`}
+              </span>
+            </div>
+            <div className="divide-y divide-hairline overflow-hidden rounded-card border border-hairline bg-surface">
+              {loading ? (
+                <p className="p-4 text-body text-ink-muted">memuat…</p>
+              ) : facts.length === 0 ? (
+                <p className="p-4 text-body leading-relaxed text-ink-muted">
+                  belum ada fakta. ceritakan sesuatu tentang dirimu, nanti muncul di sini
+                  otomatis dan bisa kamu hapus kapan saja.
+                </p>
               ) : (
-                <ul className="space-y-2">
-                  {jobs.map((j) => (
-                    <li key={j.id} className="flex items-center justify-between p-3 rounded-xl border border-border bg-surface">
-                      <div>
-                        <p className="text-sm font-medium">{j.kind}</p>
-                        <p className="text-xs text-muted">
-                          status: {j.status} · percobaan: {j.attempts}
-                          {j.last_error ? ` · ${j.last_error}` : ''}
-                        </p>
-                      </div>
-                      <span
-                        className={`text-xs font-medium px-2 py-1 rounded-full ${
-                          j.status === 'done'
-                            ? 'bg-success/20 text-success'
-                            : j.status === 'failed'
-                              ? 'bg-danger/20 text-danger'
-                              : 'bg-muted/20 text-muted'
-                        }`}
-                      >
-                        {j.status}
+                facts.map((f) => (
+                  <article key={f.id} className="flex items-center justify-between p-4">
+                    <div className="min-w-0 pr-3">
+                      <span className="block font-mono text-caption tracking-wide text-ink-muted">
+                        {f.key}
                       </span>
-                    </li>
-                  ))}
-                </ul>
+                      <span className="mt-0.5 block text-body leading-relaxed break-words text-ink">
+                        {f.value}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      aria-label={`hapus catatan ${f.key}`}
+                      onClick={() => deleteFact(f.id)}
+                      className="-mr-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink-muted transition-colors active:bg-overlay active:text-danger"
+                    >
+                      <IconDelete className="h-5 w-5" />
+                    </button>
+                  </article>
+                ))
               )}
-              <p className="text-xs text-muted mt-2">
-                Job gagal dengan kurang dari 3 percobaan akan dicoba ulang saat
-                halaman ini dimuat.
-              </p>
-            </section>
-          </>
-        )}
+            </div>
+          </section>
 
-        {error && (
-          <div className="px-4 py-2 text-sm text-danger bg-danger/10 border-b border-border">
-            {error}
-          </div>
-        )}
+          <section className="flex flex-col">
+            <div className="flex items-center justify-between px-1 pb-2">
+              <h2 className="text-meta tracking-wider text-ink-muted">ringkasan berkala</h2>
+              <span className="text-caption text-ink-muted">
+                {loading ? '…' : `${summaries.length} periode`}
+              </span>
+            </div>
+            <div className="divide-y divide-hairline overflow-hidden rounded-card border border-hairline bg-surface">
+              {loading ? (
+                <p className="p-4 text-body text-ink-muted">memuat…</p>
+              ) : summaries.length === 0 ? (
+                <p className="p-4 text-body leading-relaxed text-ink-muted">
+                  ringkasan dibuat otomatis setelah sekitar 30 pesan. belum ada yang perlu
+                  diringkas.
+                </p>
+              ) : (
+                summaries.map((s) => {
+                  const open = expanded === s.id;
+                  return (
+                    <div key={s.id} className="flex flex-col">
+                      <button
+                        type="button"
+                        aria-expanded={open}
+                        onClick={() => setExpanded(open ? null : s.id)}
+                        className="flex min-h-[52px] w-full items-center justify-between gap-3 p-4 text-left active:bg-overlay"
+                      >
+                        <span className="min-w-0 flex-1 text-body leading-relaxed text-ink">
+                          {formatPeriod(s.covers_until)}
+                        </span>
+                        <IconChevron
+                          className={`h-5 w-5 shrink-0 text-ink-muted transition-transform duration-200 ${
+                            open ? 'rotate-180' : ''
+                          }`}
+                        />
+                      </button>
+                      {open ? (
+                        <div className="px-4 pb-4">
+                          <div className="rounded-card border border-hairline bg-overlay p-3.5">
+                            <p className="font-display text-label leading-relaxed text-ink">
+                              {s.content}
+                            </p>
+                            <p className="mt-3 border-t border-hairline pt-2.5 text-caption text-ink-muted">
+                              dibuat {formatFullDate(s.created_at)}
+                            </p>
+                          </div>
+                        </div>
+                      ) : null}
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          </section>
+
+          <section className="flex flex-col">
+            <h2 className="px-1 pb-2 text-meta tracking-wider text-ink-muted">
+              status job memori
+            </h2>
+            <div className="divide-y divide-hairline overflow-hidden rounded-card border border-hairline bg-surface">
+              {jobs.length === 0 ? (
+                <p className="p-4 text-body text-ink-muted">belum ada job memori.</p>
+              ) : (
+                jobs.slice(0, 8).map((j) => (
+                  <div key={j.id} className="flex items-center justify-between gap-3 p-4">
+                    <div className="min-w-0">
+                      <p className="text-body text-ink">{KIND_LABEL[j.kind] ?? j.kind}</p>
+                      <p className="text-caption text-ink-muted">
+                        percobaan {j.attempts}
+                        {j.last_error ? ` · ${j.last_error}` : ''}
+                      </p>
+                    </div>
+                    <span
+                      className={`shrink-0 rounded-full px-2 py-0.5 text-caption ${
+                        j.status === 'done'
+                          ? 'bg-success/15 text-success'
+                          : j.status === 'failed'
+                            ? 'bg-danger/15 text-danger'
+                            : 'bg-overlay text-ink-muted'
+                      }`}
+                    >
+                      {j.status === 'done'
+                        ? 'selesai'
+                        : j.status === 'failed'
+                          ? 'gagal'
+                          : j.status === 'running'
+                            ? 'berjalan'
+                            : 'menunggu'}
+                    </span>
+                  </div>
+                ))
+              )}
+            </div>
+            <p className="px-1 pt-2 text-caption leading-relaxed text-ink-muted">
+              job yang gagal dicoba ulang otomatis sampai tiga kali; statusnya terlihat di
+              sini, tidak pernah senyap.
+            </p>
+          </section>
+        </div>
       </div>
-    </main>
+    </div>
   );
+}
+
+function formatPeriod(iso: string): string {
+  return new Date(iso).toLocaleDateString('id-ID', { day: 'numeric', month: 'long' });
+}
+
+function formatFullDate(iso: string): string {
+  return new Date(iso).toLocaleString('id-ID', {
+    day: 'numeric',
+    month: 'long',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
 }

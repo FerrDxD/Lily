@@ -1,9 +1,30 @@
 import type { Metadata, Viewport } from 'next';
+import { Plus_Jakarta_Sans, Noto_Serif } from 'next/font/google';
 import './globals.css';
+
+const sans = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  weight: ['400', '500', '600'],
+  variable: '--font-plus-jakarta-sans',
+  display: 'swap',
+});
+
+const display = Noto_Serif({
+  subsets: ['latin'],
+  weight: ['400', '500', '600'],
+  variable: '--font-noto-serif',
+  display: 'swap',
+});
 
 export const metadata: Metadata = {
   title: 'Companion',
   description: 'Ruang obrolan pribadi.',
+  manifest: '/manifest.webmanifest',
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'black-translucent',
+    title: 'Companion',
+  },
 };
 
 export const viewport: Viewport = {
@@ -15,8 +36,10 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang="id" className="h-full antialiased">
-      <body className="min-h-full">{children}</body>
+    <html lang="id" className={`h-full ${sans.variable} ${display.variable}`}>
+      <body className="min-h-full bg-canvas font-sans text-ink antialiased">
+        {children}
+      </body>
     </html>
   );
 }

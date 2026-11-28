@@ -13,10 +13,10 @@ Ukuran usaha: **S** = satu sesi kerja, **M** = beberapa sesi, **L** = perlu dipe
 
 | # | Milestone | Usaha | Bergantung pada | Status |
 |---|---|---|---|---|
-| M0 | Fondasi | S | — | belum |
-| M1 | Chat v0 | M | M0 | belum |
-| M2 | Memori | L | M1 | belum |
-| M3 | HP / PWA | S | M1 | belum |
+| M0 | Fondasi | S | — | selesai (deploy Vercel pending) |
+| M1 | Chat v0 | M | M0 | selesai (uji HP pending) |
+| M2 | Memori | L | M1 | selesai (runner tes belum) |
+| M3 | HP / PWA | S | M1 | selesai (verifikasi perangkat asli pending) |
 | M4 | Pengaman | S | M2 | belum |
 | M5 | Persona final | M | M1 | belum |
 

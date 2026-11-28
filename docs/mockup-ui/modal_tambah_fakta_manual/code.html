@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="id"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_blank" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,500;1,400&amp;family=Plus+Jakarta+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>
+    @layer base {
+      html, body {
+        width: 100%;
+        margin: 0;
+        padding: 0;
+        background-color: #100E14;
+        color: #e7e0e9;
+      }
+      body {
+        overscroll-behavior: none;
+        min-height: 100vh;
+      }
+      .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
+      .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
+      main > :first-child { margin-top: 0 !important; }
+      main > :last-child { margin-bottom: 0 !important; }
+    }
+    ::-webkit-scrollbar { display: none; }
+
+    /* Accordion Grid Animation */
+    .accordion-collapse-wrapper {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 300ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .accordion-collapse-wrapper.is-open {
+      grid-template-rows: 1fr;
+    }
+    .accordion-collapse-inner {
+      overflow: hidden;
+      opacity: 0;
+      transform: translateY(-4px);
+      transition: opacity 280ms cubic-bezier(0.4, 0, 0.2, 1), transform 280ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .accordion-collapse-wrapper.is-open .accordion-collapse-inner {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .accordion-chevron {
+      transition: transform 300ms cubic-bezier(0.4, 0, 0.2, 1);
+      transform-origin: center center;
+    }
+    .accordion-trigger[aria-expanded="true"] .accordion-chevron {
+      transform: rotate(180deg);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .accordion-collapse-wrapper,
+      .accordion-collapse-inner,
+      .accordion-chevron {
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style><script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "outline": "#978e9a", "on-secondary-fixed": "#21172c", "border-subtle": "#2C2436", "text-muted": "#A79BB2", "secondary-fixed": "#eddcf9", "tertiary-container": "#b3a8bf", "surface-overlay": "#211A2B", "on-secondary-container": "#bfafcb", "inverse-primary": "#754d94", "surface-container-high": "#2b292f", "tertiary": "#cfc3da", "tertiary-fixed-dim": "#cec2d9", "tertiary-fixed": "#eadef6", "on-tertiary-fixed": "#1f1829", "on-secondary": "#362c42", "status-danger": "#E58B8B", "on-background": "#e7e0e9", "surface": "#141218", "on-tertiary-fixed-variant": "#4c4356", "on-primary": "#441d62", "primary-container": "#c79be8", "on-tertiary-container": "#453d50", "primary": "#e1b8ff", "surface-container-low": "#1d1a21", "surface-container-lowest": "#0f0d13", "surface-bright": "#3b383f", "on-secondary-fixed-variant": "#4e4259", "background": "#141218", "on-surface-variant": "#cec3d0", "secondary": "#d0c1dd", "on-error-container": "#ffdad6", "outline-variant": "#4b444f", "secondary-container": "#4e4259", "on-surface": "#e7e0e9", "error-container": "#93000a", "on-error": "#690005", "primary-fixed-dim": "#e0b6ff", "surface-raised": "#181420", "surface-dim": "#141218", "status-success": "#8FD3B0", "primary-fixed": "#f2daff", "text-primary": "#F1EBF5", "surface-container": "#211e25", "surface-variant": "#36343a", "on-primary-fixed-variant": "#5c357a", "inverse-surface": "#e7e0e9", "on-primary-container": "#552f73", "secondary-fixed-dim": "#d0c1dd", "on-primary-fixed": "#2d024c", "on-tertiary": "#352d3f", "inverse-on-surface": "#322f36", "surface-tint": "#e0b6ff", "surface-base": "#100E14", "surface-container-highest": "#36343a", "error": "#ffb4ab" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "space-md": "0.75rem", "space-lg": "1rem", "space-xl": "1.5rem", "space-xs": "0.25rem", "space-sm": "0.5rem", "gutter": "1rem", "margin": "1rem" }, "fontFamily": { "headline-lg": ["Plus Jakarta Sans"], "headline-md": ["Plus Jakarta Sans"], "caption": ["Plus Jakarta Sans"], "display-character": ["Noto Serif"], "label-md": ["Plus Jakarta Sans"], "label-sm": ["Plus Jakarta Sans"], "body-lg": ["Plus Jakarta Sans"], "body-md": ["Plus Jakarta Sans"] }, "fontSize": { "headline-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "headline-md": ["20px", { "lineHeight": "28px", "fontWeight": "600" }], "caption": ["11px", { "lineHeight": "14px", "fontWeight": "400" }], "display-character": ["20px", { "lineHeight": "28px", "letterSpacing": "0.01em", "fontWeight": "500" }], "label-md": ["15px", { "lineHeight": "20px", "fontWeight": "500" }], "label-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }], "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }], "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }] } } } }</script><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head><body class="bg-surface-base font-body-md text-body-md text-on-surface min-h-screen flex justify-center selection:bg-primary-container selection:text-on-primary-container"><div class="w-full max-w-[480px] min-h-screen flex flex-col bg-surface-base relative pt-safe pb-safe"><main class="flex flex-col flex-1 w-full bg-surface-base relative"><div class="flex flex-col w-full relative min-w-0 select-none pb-6">
+<!-- Mock Background: /memory Screen View -->
+<div class="flex flex-col w-full opacity-35 filter blur-[1px] pointer-events-none transition-opacity duration-300">
+<!-- Screen Header -->
+<div class="flex items-center justify-between px-5 pt-2 pb-4">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-text-muted text-[22px]">arrow_back</span>
+<h1 class="font-headline-md text-headline-md text-text-primary tracking-tight">memori</h1>
+</div>
+<div class="flex items-center gap-2">
+<div class="w-8 h-8 rounded-full bg-surface-raised flex items-center justify-center">
+<span class="material-symbols-outlined text-text-muted text-[18px]">search</span>
+</div>
+</div>
+</div>
+<!-- Summary Snippet -->
+<div class="mx-5 mb-5 p-4 rounded-xl bg-surface-raised flex flex-col gap-2">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-primary tracking-wide flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span>
+          ringkasan malam ini
+        </span>
+<span class="font-caption text-caption text-text-muted">23:42</span>
+</div>
+<p class="font-body-md text-body-md text-text-muted line-clamp-2">
+        percakapan seputar kelelahan kerja sore tadi dan rencana menyeduh teh melati hangat sebelum tidur.
+      </p>
+</div>
+<!-- Memory Facts List Section -->
+<div class="px-5 flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-text-muted tracking-wider">fakta tersimpan (14)</span>
+<span class="font-caption text-caption text-text-muted">terakhir sinkron 2 jam lalu</span>
+</div>
+<!-- Item 1 -->
+<div class="p-3.5 rounded-xl bg-surface-raised flex flex-col gap-1.5">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm font-mono text-primary-container">ritme_tidur</span>
+<span class="material-symbols-outlined text-text-muted text-[16px]">lock</span>
+</div>
+<p class="font-body-md text-body-md text-text-primary">
+          biasanya mulai mengantuk setelah jam 23.30 dan membutuhkan suasana kamar hening.
+        </p>
+</div>
+<!-- Item 2 -->
+<div class="p-3.5 rounded-xl bg-surface-raised flex flex-col gap-1.5">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm font-mono text-primary-container">minuman_favorit</span>
+<span class="material-symbols-outlined text-text-muted text-[16px]">lock</span>
+</div>
+<p class="font-body-md text-body-md text-text-primary">
+          chamomile hangat tanpa gula ketika pikiran sedang penuh.
+        </p>
+</div>
+</div>
+</div>
+<!-- Atmospheric Backdrop Overlay -->
+<div class="fixed inset-0 z-40 bg-surface-base/80 backdrop-blur-md transition-opacity duration-300 ease-out flex items-end sm:items-center justify-center p-4" id="modal-backdrop">
+<!-- Bottom Sheet / Modal Dialog Container -->
+<div aria-labelledby="modal-title" aria-modal="true" class="w-full max-w-[358px] bg-surface-raised rounded-[20px] p-6 flex flex-col gap-5 relative z-50 transition-transform duration-300 ease-out shadow-none" role="dialog" style="box-shadow: 0 0 0 1px #2C2436;">
+<!-- Sheet Drag Indicator (Visual anchor for tactile night feel) -->
+<div class="w-9 h-1 rounded-full bg-border-subtle mx-auto -mt-2 mb-1 opacity-70"></div>
+<!-- Modal Header -->
+<div class="flex flex-col gap-1 text-left">
+<h2 class="text-[18px] leading-[24px] font-semibold text-text-primary lowercase tracking-tight" id="modal-title">
+          tambah fakta memori
+        </h2>
+<p class="text-[13px] leading-[18px] text-text-muted lowercase">
+          catat preferensi atau hal penting agar nara selalu mengingatnya.
+        </p>
+</div>
+<!-- Interactive Form -->
+<form class="flex flex-col gap-3.5" id="memory-form" onsubmit="event.preventDefault(); handleSaveFact();">
+<!-- Field 1: Topic / Label -->
+<div class="flex flex-col">
+<label class="text-[12px] leading-[16px] font-mono text-text-muted mb-1.5 lowercase" for="fact-topic">
+            label / topik
+          </label>
+<div class="h-12 bg-surface-overlay rounded-xl px-3.5 flex items-center transition-all duration-200" style="box-shadow: 0 0 0 1px #C79BE8;">
+<span class="text-text-muted font-mono text-[14px] mr-1 select-none">#</span>
+<input class="w-full bg-transparent border-0 p-0 font-mono text-[14px] text-text-primary placeholder:text-text-muted/60 focus:ring-0 focus:outline-none lowercase" id="fact-topic" name="topic" placeholder="topik_baru" required="" type="text" value="makanan_kesukaan"/>
+</div>
+</div>
+<!-- Field 2: Fact Content -->
+<div class="flex flex-col">
+<label class="text-[12px] leading-[16px] font-mono text-text-muted mb-1.5 lowercase" for="fact-body">
+            isi fakta
+          </label>
+<div class="min-h-[76px] bg-surface-overlay rounded-xl p-3 flex transition-all duration-200" style="box-shadow: 0 0 0 1px #2C2436;">
+<textarea class="w-full bg-transparent border-0 p-0 text-[14px] leading-[21px] text-text-primary placeholder:text-text-muted/50 focus:ring-0 focus:outline-none resize-none lowercase" id="fact-body" name="body" placeholder="tuliskan preferensi atau catatan untuk nara..." required="" rows="3">tidak suka daun ketumbar, suka makanan hangat berkuah</textarea>
+</div>
+<!-- Micro Security Hint -->
+<div class="flex items-center gap-1.5 mt-2 text-[11px] leading-[14px] text-[#73697D]">
+<span class="material-symbols-outlined text-[13px] text-[#73697D]">lock</span>
+<span class="lowercase">fakta akan disimpan terenkripsi di perangkat lokalmu</span>
+</div>
+</div>
+<!-- Action Buttons -->
+<div class="flex flex-col gap-2 pt-2">
+<button class="w-full h-12 rounded-full bg-primary-container text-surface-base font-semibold text-[15px] leading-none flex items-center justify-center transition-transform active:scale-[0.98] select-none hover:bg-primary" id="save-btn" type="submit">
+            simpan fakta
+          </button>
+<button class="w-full h-11 bg-transparent border-0 text-text-muted text-[14px] font-medium leading-none flex items-center justify-center rounded-full transition-colors active:text-text-primary hover:text-text-primary select-none" id="cancel-btn" onclick="dismissModal()" type="button">
+            batal
+          </button>
+</div>
+</form>
+</div>
+</div>
+</div>
+<script>
+  function dismissModal() {
+    const backdrop = document.getElementById('modal-backdrop');
+    if (backdrop) {
+      backdrop.classList.add('opacity-0', 'pointer-events-none');
+      setTimeout(() => {
+        backdrop.style.display = 'none';
+      }, 300);
+    }
+  }
+
+  function handleSaveFact() {
+    const topic = document.getElementById('fact-topic')?.value || '';
+    const body = document.getElementById('fact-body')?.value || '';
+    const btn = document.getElementById('save-btn');
+    if (btn) {
+      btn.innerText = 'menyimpan...';
+      btn.style.opacity = '0.8';
+      setTimeout(() => {
+        dismissModal();
+      }, 400);
+    }
+  }
+</script></main></div></body></html>

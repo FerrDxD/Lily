@@ -1,0 +1,52 @@
+'use client';
+
+import { useState } from 'react';
+import { IconEye, IconEyeOff } from './icon';
+
+export function LoginForm({ hasError }: { hasError: boolean }) {
+  const [visible, setVisible] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  return (
+    <form
+      action="/api/login"
+      method="post"
+      onSubmit={() => setBusy(true)}
+      className="flex w-full flex-col gap-4"
+    >
+      <div className="relative w-full">
+        <input
+          name="passphrase"
+          type={visible ? 'text' : 'password'}
+          required
+          autoFocus
+          autoComplete="current-password"
+          placeholder="passphrase…"
+          className="h-12 w-full rounded-composer border border-hairline bg-overlay px-4 pr-14 text-body text-ink outline-none transition-colors duration-200 placeholder:text-ink-muted focus:border-accent"
+        />
+        <button
+          type="button"
+          aria-label={visible ? 'sembunyikan passphrase' : 'tampilkan passphrase'}
+          onClick={() => setVisible((v) => !v)}
+          className="absolute right-1 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full text-ink-muted active:bg-overlay"
+        >
+          {visible ? <IconEyeOff className="h-5 w-5" /> : <IconEye className="h-5 w-5" />}
+        </button>
+      </div>
+
+      {hasError ? (
+        <p role="alert" className="text-meta text-danger">
+          passphrase tidak cocok. coba lagi ya.
+        </p>
+      ) : null}
+
+      <button
+        type="submit"
+        disabled={busy}
+        className="flex h-12 w-full items-center justify-center rounded-full bg-accent text-label font-medium text-accent-ink transition-opacity duration-150 active:opacity-85 disabled:opacity-70"
+      >
+        {busy ? 'membuka ruang…' : 'buka ruang'}
+      </button>
+    </form>
+  );
+}

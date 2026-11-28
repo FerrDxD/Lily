@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="id"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_blank" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400..700;1,400..700&amp;family=Plus+Jakarta+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{width:100%;margin:0;padding:0;background-color:#100E14;color:#F1EBF5;overscroll-behavior-y:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"secondary-fixed-dim":"#d0c1dd","on-tertiary-container":"#453d50","tertiary-fixed-dim":"#cec2d9","primary-fixed-dim":"#e0b6ff","tertiary-container":"#b3a8bf","on-error":"#690005","surface-container-high":"#2b292f","secondary-container":"#4e4259","on-secondary":"#362c42","on-error-container":"#ffdad6","on-secondary-fixed":"#21172c","on-tertiary-fixed":"#1f1829","on-primary":"#441d62","on-background":"#e7e0e9","on-primary-container":"#552f73","inverse-primary":"#754d94","border-subtle":"#2C2436","on-surface-variant":"#cec3d0","secondary":"#d0c1dd","primary":"#e1b8ff","surface-container-low":"#1d1a21","on-tertiary-fixed-variant":"#4c4356","text-primary":"#F1EBF5","primary-container":"#c79be8","tertiary-fixed":"#eadef6","inverse-surface":"#e7e0e9","surface":"#141218","text-muted":"#A79BB2","on-secondary-container":"#bfafcb","on-primary-fixed":"#2d024c","error-container":"#93000a","outline":"#978e9a","background":"#141218","surface-tint":"#e0b6ff","surface-container-lowest":"#0f0d13","on-surface":"#e7e0e9","surface-bright":"#3b383f","tertiary":"#cfc3da","surface-container":"#211e25","surface-dim":"#141218","surface-overlay":"#211A2B","primary-fixed":"#f2daff","status-success":"#8FD3B0","surface-base":"#100E14","on-primary-fixed-variant":"#5c357a","on-secondary-fixed-variant":"#4e4259","surface-container-highest":"#36343a","outline-variant":"#4b444f","secondary-fixed":"#eddcf9","status-danger":"#E58B8B","inverse-on-surface":"#322f36","surface-raised":"#181420","surface-variant":"#36343a","on-tertiary":"#352d3f","error":"#ffb4ab"},borderRadius:{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},spacing:{"gutter":"1rem","space-xs":"0.25rem","margin":"1rem","space-sm":"0.5rem","space-md":"0.75rem","space-xl":"1.5rem","space-lg":"1rem"},fontFamily:{"label-md":["Plus Jakarta Sans"],"headline-lg":["Plus Jakarta Sans"],"label-sm":["Plus Jakarta Sans"],"display-character":["Noto Serif"],"caption":["Plus Jakarta Sans"],"headline-md":["Plus Jakarta Sans"],"body-lg":["Plus Jakarta Sans"],"body-md":["Plus Jakarta Sans"]},fontSize:{"label-md":["15px",{"lineHeight":"20px","fontWeight":"500"}],"headline-lg":["24px",{"lineHeight":"32px","letterSpacing":"-0.01em","fontWeight":"600"}],"label-sm":["13px",{"lineHeight":"18px","fontWeight":"400"}],"display-character":["20px",{"lineHeight":"28px","letterSpacing":"0.01em","fontWeight":"500"}],"caption":["11px",{"lineHeight":"14px","fontWeight":"400"}],"headline-md":["20px",{"lineHeight":"28px","fontWeight":"600"}],"body-lg":["16px",{"lineHeight":"24px","fontWeight":"400"}],"body-md":["14px",{"lineHeight":"20px","fontWeight":"400"}]}}}};</script><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface-base font-body-md text-body-md text-text-primary min-h-screen flex justify-center"><div class="w-full max-w-[480px] min-h-screen flex flex-col relative bg-surface-base"><main class="flex-1 flex flex-col relative w-full bg-surface-base pt-safe pb-safe"><div class="flex flex-col w-full relative">
+<!-- Top Navigation Header -->
+<header class="sticky top-0 z-50 w-full h-[56px] px-4 flex items-center justify-between bg-surface-base border-b border-border-subtle">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-full bg-secondary-container flex items-center justify-center select-none">
+<span class="font-headline-md text-label-md text-primary-container font-semibold">N</span>
+</div>
+<div class="flex flex-col">
+<h1 class="font-display-character text-display-character text-text-primary leading-tight">Nara</h1>
+</div>
+</div>
+<!-- Overflow Menu Button -->
+<div class="relative">
+<button aria-label="Menu Opsi" class="w-11 h-11 flex items-center justify-center rounded-full text-text-muted hover:text-text-primary active:bg-surface-raised transition-colors focus:outline-none" id="menu-btn">
+<span class="material-symbols-outlined text-[22px]">more_horiz</span>
+</button>
+<!-- Dropdown Card -->
+<div class="hidden absolute right-0 top-12 w-48 bg-surface-raised border border-border-subtle rounded-2xl p-1 z-50 flex-col shadow-none" id="popover-menu">
+<button class="w-full h-11 px-3 flex items-center gap-3 rounded-xl hover:bg-surface-overlay text-text-primary text-body-md font-body-md transition-colors text-left">
+<span class="material-symbols-outlined text-[18px] text-text-muted">psychology</span>
+<span>memori</span>
+</button>
+<button class="w-full h-11 px-3 flex items-center gap-3 rounded-xl hover:bg-surface-overlay text-text-primary text-body-md font-body-md transition-colors text-left">
+<span class="material-symbols-outlined text-[18px] text-text-muted">tune</span>
+<span>persona</span>
+</button>
+<button class="w-full h-11 px-3 flex items-center gap-3 rounded-xl hover:bg-surface-overlay text-text-primary text-body-md font-body-md transition-colors text-left">
+<span class="material-symbols-outlined text-[18px] text-text-muted">file_download</span>
+<span>export json</span>
+</button>
+<div class="h-px bg-border-subtle mx-2 my-1"></div>
+<button class="w-full h-11 px-3 flex items-center gap-3 rounded-xl hover:bg-surface-overlay text-status-danger text-body-md font-body-md transition-colors text-left">
+<span class="material-symbols-outlined text-[18px] text-status-danger">logout</span>
+<span>keluar</span>
+</button>
+</div>
+</div>
+</header>
+<!-- Message Stream Area -->
+<div class="flex-1 w-full px-4 pt-5 pb-24 flex flex-col" id="chat-thread">
+<!-- Day Separator -->
+<div class="w-full flex items-center justify-center my-4">
+<span class="font-label-sm text-label-sm text-text-muted">Kemarin</span>
+</div>
+<!-- Chat Flow Container -->
+<div class="flex flex-col gap-5 w-full">
+<!-- User Bubble 1 -->
+<div class="flex justify-end w-full">
+<div class="max-w-[78%] bg-secondary-container text-text-primary font-body-lg text-body-lg px-4 py-3 rounded-[18px] rounded-br-[6px] break-words">
+          masih kepikiran obrolan tadi siang... rasanya ada yang belum selesai.
+        </div>
+</div>
+<!-- Companion Turn 1 -->
+<div class="flex flex-col gap-2 items-start w-full">
+<!-- Companion Bubble 1A -->
+<div class="max-w-[78%] bg-surface-raised text-text-primary font-body-lg text-body-lg px-4 py-3 rounded-[18px] rounded-bl-[6px] break-words">
+          tentang yang kamu ceritakan soal proyek itu? pelan-pelan aja ceritanya, aku di sini dengerin.
+        </div>
+<!-- Companion Bubble 1B -->
+<div class="max-w-[78%] bg-surface-raised text-text-primary font-body-lg text-body-lg px-4 py-3 rounded-[18px] rounded-bl-[6px] break-words">
+          nggak perlu buru-buru cari kesimpulan malam ini.
+        </div>
+</div>
+<!-- User Bubble 2 -->
+<div class="flex justify-end w-full">
+<div class="max-w-[78%] bg-secondary-container text-text-primary font-body-lg text-body-lg px-4 py-3 rounded-[18px] rounded-br-[6px] break-words">
+          iya... mungkin aku cuma butuh jeda sebentar sebelum tidur.
+        </div>
+</div>
+<!-- Companion Bubble 2 -->
+<div class="flex justify-start w-full">
+<div class="max-w-[78%] bg-surface-raised text-text-primary font-body-lg text-body-lg px-4 py-3 rounded-[18px] rounded-bl-[6px] break-words">
+          tarik napas dulu. mau kita bahas ringan aja, atau kamu mau istirahat sekarang?
+        </div>
+</div>
+<!-- Subtle Typing Indicator -->
+<div class="flex justify-start w-full pt-1">
+<div class="bg-surface-raised px-4 py-3 rounded-[18px] rounded-bl-[6px] flex items-center gap-1.5 h-10">
+<span class="w-1.5 h-1.5 rounded-full bg-text-muted animate-pulse" style="animation-delay: 0ms; animation-duration: 1.2s;"></span>
+<span class="w-1.5 h-1.5 rounded-full bg-text-muted animate-pulse" style="animation-delay: 250ms; animation-duration: 1.2s;"></span>
+<span class="w-1.5 h-1.5 rounded-full bg-text-muted animate-pulse" style="animation-delay: 500ms; animation-duration: 1.2s;"></span>
+</div>
+</div>
+</div>
+</div>
+<!-- Bottom Sticky Composer -->
+<div class="sticky bottom-0 z-40 w-full bg-surface-base border-t border-border-subtle p-3 pb-safe">
+<form class="flex items-center gap-2 bg-surface-overlay border border-border-subtle rounded-full pl-4 pr-1 py-1 w-full" id="chat-form" onsubmit="event.preventDefault();">
+<input autocomplete="off" class="flex-1 bg-transparent text-text-primary placeholder:text-text-muted font-body-lg text-body-lg outline-none border-none py-2 px-1 focus:ring-0" id="user-input" placeholder="tulis pesan…" type="text"/>
+<button aria-label="Kirim Pesan" class="w-11 h-11 rounded-full bg-primary-container text-surface-base flex items-center justify-center shrink-0 active:opacity-90 transition-opacity focus:outline-none" id="send-btn" type="submit">
+<span class="material-symbols-outlined text-[20px] font-semibold -rotate-45" style="transform: rotate(45deg);">arrow_upward</span>
+</button>
+</form>
+</div>
+</div>
+<script>
+  (function() {
+    const menuBtn = document.getElementById('menu-btn');
+    const popoverMenu = document.getElementById('popover-menu');
+    const chatForm = document.getElementById('chat-form');
+    const userInput = document.getElementById('user-input');
+
+    if (menuBtn && popoverMenu) {
+      menuBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        popoverMenu.classList.toggle('hidden');
+        popoverMenu.classList.toggle('flex');
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!popoverMenu.contains(e.target) && !menuBtn.contains(e.target)) {
+          popoverMenu.classList.add('hidden');
+          popoverMenu.classList.remove('flex');
+        }
+      });
+    }
+
+    if (chatForm && userInput) {
+      chatForm.addEventListener('submit', () => {
+        const text = userInput.value.trim();
+        if (!text) return;
+        
+        userInput.value = '';
+        window.scrollTo({
+          top: document.body.scrollHeight,
+          behavior: 'smooth'
+        });
+      });
+    }
+  })();
+</script></main></div></body></html>

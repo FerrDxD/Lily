@@ -1,6 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { IconMenu, IconSend } from '@/components/icon';
+import { CHARACTER_NAME, COMPOSER_PLACEHOLDER } from '@/lib/brand';
 
 const API_CHAT = '/api/chat';
 const API_HISTORY = '/api/history';
@@ -14,20 +16,45 @@ type ChatMessage = {
 
 type StreamError = { message: string; retryable: boolean };
 
+const MENU_ITEMS = [
+  { href: '/memory', label: 'memori' },
+  { href: '/persona', label: 'persona' },
+];
+
 export default function ChatPage() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState('');
   const [writing, setWriting] = useState(false);
   const [streamError, setStreamError] = useState<StreamError | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const atBottomRef = useRef(true);
+  const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (atBottomRef.current) {
       messagesEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
     }
   }, [messages]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onDocClick = (event: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+        setMenuOpen(false);
+      }
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMenuOpen(false);
+    };
+    document.addEventListener('click', onDocClick);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('click', onDocClick);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [menuOpen]);
 
   useEffect(() => {
     let active = true;
@@ -57,7 +84,7 @@ export default function ChatPage() {
         });
 
         if (!res.ok || !res.body) {
-          return { message: 'Gagal menghubungi server', retryable: true };
+          return { message: 'gagal menghubungi server', retryable: true };
         }
 
         const reader = res.body.getReader();
@@ -112,8 +139,8 @@ export default function ChatPage() {
                 );
               } else if (event.type === 'error') {
                 return {
-                  message: event.message ?? 'Terjadi kesalahan',
-                  retryable: !!event.retryable,
+                  message: event.message ?? 'terjadi kesalahan',
+                  retryable: Boolean(event.retryable),
                 };
               }
             } catch {
@@ -124,7 +151,7 @@ export default function ChatPage() {
 
         return null;
       } catch {
-        return { message: 'Gagal menghubungi server', retryable: true };
+        return { message: 'gagal menghubungi server', retryable: true };
       }
     },
     []
@@ -171,7 +198,10 @@ export default function ChatPage() {
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
-      sendMessage(e as unknown as React.FormEvent);
+      const text = e.currentTarget.value.trim();
+      if (!text || writing) return;
+      setInput('');
+      void appendUserAndStream(text);
     }
   };
 
@@ -182,95 +212,156 @@ export default function ChatPage() {
   };
 
   return (
-    <main className="flex min-h-dvh flex-col border-t border-border">
-      <header className="flex h-14 items-center justify-between border-b border-border px-4 bg-surface">
-        <span className="flex items-center gap-2">
-          <span className="w-6 h-6 rounded-full bg-accent-soft flex items-center justify-center text-xs font-medium">L</span>
-          <span className="font-medium">Lily</span>
-        </span>
-        <button className="text-sm text-muted hover:text-text transition-colors">⋯</button>
-      </header>
-
-      <div className="flex flex-1 overflow-y-auto px-4 py-6" onScroll={handleScroll}>
-        {messages.length === 0 && (
-          <div className="flex flex-col items-center justify-center h-full text-center text-muted">
-            <p>Lily belum ada percakapan. Mulai dengan mengirim pesan pertama.</p>
+    <div className="flex min-h-dvh justify-center bg-canvas text-ink">
+      <div className="relative flex w-full max-w-[480px] flex-col bg-canvas pt-safe pb-safe">
+        <header className="sticky top-0 z-30 flex h-14 w-full items-center justify-between gap-3 border-b border-hairline bg-canvas px-4">
+          <div className="flex items-center gap-3">
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-bubble-user font-display text-label font-semibold text-accent">
+              {CHARACTER_NAME.charAt(0).toUpperCase()}
+            </span>
+            <h1 className="font-display text-name leading-tight text-ink">
+              {CHARACTER_NAME}
+            </h1>
           </div>
-        )}
-
-        {messages.map((m) => (
-          <div
-            key={m.id}
-            className={`flex w-full max-w-[78%] mb-4 self-${m.role === 'user' ? 'end' : 'start'}${
-              m.role === 'user' ? ' justify-end' : ' justify-start'
-            }`}
-          >
-            <div
-              className={`rounded-2xl px-4 py-3 text-sm leading-relaxed ${
-                m.role === 'user'
-                  ? 'bg-accent-soft rounded-tr-6 text-text'
-                  : 'bg-surface rounded-tl-6 border border-border text-text'
-              }`}
+          <div className="relative" ref={menuRef}>
+            <button
+              type="button"
+              aria-label="menu opsi"
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen((v) => !v)}
+              className="flex h-11 w-11 items-center justify-center rounded-full text-ink-muted transition-colors active:bg-overlay"
             >
-              {m.content}
-            </div>
+              <IconMenu className="h-5 w-5" />
+            </button>
+            {menuOpen ? (
+              <div className="absolute right-0 top-12 z-40 w-48 rounded-2xl border border-hairline bg-surface p-1">
+                {MENU_ITEMS.map((item) => (
+                  <a
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setMenuOpen(false)}
+                    className="flex h-11 items-center rounded-xl px-3 text-body text-ink transition-colors active:bg-overlay"
+                  >
+                    {item.label}
+                  </a>
+                ))}
+                <div className="mx-2 my-1 h-px bg-hairline" />
+                <form action="/api/logout" method="post">
+                  <button
+                    type="submit"
+                    className="flex h-11 w-full items-center rounded-xl px-3 text-body text-danger transition-colors active:bg-overlay"
+                  >
+                    keluar
+                  </button>
+                </form>
+              </div>
+            ) : null}
           </div>
-        ))}
+        </header>
 
-        {writing && (
-          <div className="flex justify-start mb-4 self-start">
-            <div className="bg-surface rounded-2xl border border-border px-4 py-3 text-sm">
-              <span className="flex gap-1">
-                <span className="w-1 h-1 rounded-full bg-muted animate-pulse"></span>
-                <span className="w-1 h-1 rounded-full bg-muted animate-pulse" style={{ animationDelay: '0.2s' }}></span>
-                <span className="w-1 h-1 rounded-full bg-muted animate-pulse" style={{ animationDelay: '0.4s' }}></span>
-              </span>
-              <span className="ml-2 text-muted">menulis...</span>
-            </div>
-          </div>
-        )}
+        <div
+          className="no-scrollbar flex-1 overflow-y-auto px-4 pt-5"
+          onScroll={handleScroll}
+        >
+          {messages.length === 0 ? (
+            <p className="pt-16 text-center text-body leading-relaxed text-ink-muted">
+              belum ada obrolan. sapa {CHARACTER_NAME} dulu, malam ini lagi sepi.
+            </p>
+          ) : null}
 
-        <div ref={messagesEndRef} />
-      </div>
-
-      {streamError && (
-        <div className="border-b border-border border-danger px-4">
-          <div className="flex items-center gap-2 px-2 py-2 text-sm text-danger bg-danger/10">
-            <span>⚠</span>
-            <span>{streamError.message}</span>
-            {streamError.retryable && (
-              <button
-                onClick={handleRetry}
-                className="ml-2 text-xs font-medium text-accent underline underline-offset-2 hover:text-accent-soft"
-              >
-                coba lagi
-              </button>
+          <div className="flex flex-col gap-5 pb-6">
+            {messages.map((m) =>
+              m.role === 'user' ? (
+                <div key={m.id} className="flex w-full justify-end">
+                  <div className="max-w-[78%] rounded-bubble rounded-br-[6px] bg-bubble-user px-4 py-3 text-body leading-relaxed break-words text-ink">
+                    {m.content}
+                  </div>
+                </div>
+              ) : (
+                <div key={m.id} className="flex w-full justify-start">
+                  <div
+                    aria-live="polite"
+                    className="max-w-[78%] rounded-bubble rounded-bl-[6px] bg-surface px-4 py-3 text-body leading-relaxed break-words text-ink"
+                  >
+                    {m.content}
+                  </div>
+                </div>
+              )
             )}
-          </div>
-        </div>
-      )}
 
-      <form onSubmit={sendMessage} className="border-t border-border px-4 pb-4 surface-2 sticky bottom-0" style={{ bottom: 'env(safe-area-inset-bottom)' }}>
-        <div className="flex items-end gap-2">
-          <textarea
-            ref={textareaRef}
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={handleKeyDown}
-            placeholder="tulis pesan…"
-            rows={1}
-            maxLength={4000}
-            className="flex-1 resize-none min-h-[44px] max-h-[120px] overflow-y-auto border border-border rounded-2xl bg-bg px-4 py-2.5 text-base text-text outline-none focus:border-accent placeholder-muted"
-          />
-          <button
-            type="submit"
-            disabled={!input.trim() || writing}
-            className="h-12 w-12 rounded-full bg-accent text-bg disabled:bg-surface disabled:text-muted flex items-center justify-center"
-          >
-            ➤
-          </button>
+            {writing ? (
+              <div className="flex w-full justify-start pt-1">
+                <div className="flex h-10 items-center gap-1.5 rounded-bubble rounded-bl-[6px] bg-surface px-4 py-3">
+                  <TypingDot delay="0ms" />
+                  <TypingDot delay="250ms" />
+                  <TypingDot delay="500ms" />
+                </div>
+              </div>
+            ) : null}
+          </div>
+
+          <div ref={messagesEndRef} />
         </div>
-      </form>
-    </main>
+
+        {streamError ? (
+          <div
+            role="alert"
+            className="z-40 border-t border-hairline bg-surface px-4 py-2.5"
+          >
+            <div className="flex items-center justify-between gap-3">
+              <p className="min-w-0 flex-1 text-meta text-danger">{streamError.message}</p>
+              {streamError.retryable ? (
+                <button
+                  type="button"
+                  onClick={handleRetry}
+                  className="flex h-11 shrink-0 items-center rounded-full px-3 text-label font-medium text-accent"
+                >
+                  coba lagi
+                </button>
+              ) : null}
+            </div>
+          </div>
+        ) : null}
+
+        <div className="sticky bottom-0 z-40 w-full border-t border-hairline bg-canvas p-3 pb-safe">
+          <form
+            onSubmit={sendMessage}
+            className="flex w-full items-center gap-2 rounded-full border border-hairline bg-overlay py-1 pl-4 pr-1"
+          >
+            <textarea
+              ref={textareaRef}
+              value={input}
+              rows={1}
+              maxLength={4000}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={handleKeyDown}
+              placeholder={COMPOSER_PLACEHOLDER}
+              aria-label="tulis pesan"
+              className="no-scrollbar max-h-[120px] min-h-11 flex-1 resize-none bg-transparent py-2 text-body leading-relaxed text-ink outline-none placeholder:text-ink-muted"
+            />
+            <button
+              type="submit"
+              disabled={!input.trim() || writing}
+              aria-label="kirim pesan"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent text-accent-ink transition-opacity active:opacity-90 disabled:bg-hairline disabled:text-ink-muted"
+            >
+              <IconSend className="h-5 w-5" />
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function TypingDot({ delay }: { delay: string }) {
+  return (
+    <span
+      className="h-1.5 w-1.5 rounded-full bg-ink-muted"
+      style={{
+        animation: 'typing-pulse 1.2s ease-in-out infinite',
+        animationDelay: delay,
+      }}
+    />
   );
 }

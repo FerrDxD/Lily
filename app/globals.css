@@ -1,16 +1,92 @@
 @import "tailwindcss";
 
-@theme {
-  --color-bg: #100e14;
-  --color-surface: #181420;
-  --color-surface-2: #211a2b;
-  --color-border: #2c2436;
-  --color-text: #f1ebf5;
-  --color-muted: #a79bb2;
-  --color-accent: #c79be8;
-  --color-accent-soft: #2a2035;
-  --color-danger: #e58b8b;
-  --color-success: #8fd3b0;
+/* ============================================================
+   FOUNDATION — token warna (hex) per tema.
+   Frontend developer: ganti tema dengan menulis class="theme-dark"
+   atau class="theme-light" inline (atau data-theme="light").
+   Semua utility Tailwind di bawah membaca variabel ini, jadi
+   satu perubahan selektor tema mengubah seluruh tampilan.
+   ============================================================ */
+
+.theme-dark,
+:root {
+  --c-canvas: #100e14;
+  --c-surface: #181420;
+  --c-overlay: #211a2b;
+  --c-hairline: #2c2436;
+  --c-ink: #f1ebf5;
+  --c-ink-muted: #a79bb2;
+  --c-accent: #c79be8;
+  --c-accent-ink: #100e14;
+  --c-bubble-user: #2a2035;
+  --c-danger: #e58b8b;
+  --c-success: #8fd3b0;
+  color-scheme: dark;
+}
+
+.theme-light {
+  --c-canvas: #faf7fc;
+  --c-surface: #ffffff;
+  --c-overlay: #f1ecf5;
+  --c-hairline: #e2dbe9;
+  --c-ink: #211c2b;
+  --c-ink-muted: #6b6373;
+  --c-accent: #7a4fb5;
+  --c-accent-ink: #ffffff;
+  --c-bubble-user: #eaddf5;
+  --c-danger: #a33a3a;
+  --c-success: #2f7a55;
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-canvas: var(--c-canvas);
+  --color-surface: var(--c-surface);
+  --color-overlay: var(--c-overlay);
+  --color-hairline: var(--c-hairline);
+  --color-ink: var(--c-ink);
+  --color-ink-muted: var(--c-ink-muted);
+  --color-accent: var(--c-accent);
+  --color-accent-ink: var(--c-accent-ink);
+  --color-bubble-user: var(--c-bubble-user);
+  --color-danger: var(--c-danger);
+  --color-success: var(--c-success);
+
+  --font-sans: var(--font-plus-jakarta-sans), -apple-system, "Segoe UI", Roboto,
+    sans-serif;
+  --font-display: var(--font-noto-serif), Georgia, serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  --text-caption: 0.6875rem;
+  --text-caption--line-height: 0.875rem;
+  --text-meta: 0.8125rem;
+  --text-meta--line-height: 1.125rem;
+  --text-label: 0.9375rem;
+  --text-label--line-height: 1.25rem;
+  --text-body: 1rem;
+  --text-body--line-height: 1.5rem;
+  --text-name: 1.25rem;
+  --text-name--line-height: 1.75rem;
+  --text-title: 1.5rem;
+  --text-title--line-height: 2rem;
+  --text-hero: 2.375rem;
+  --text-hero--line-height: 2.75rem;
+
+  --radius-card: 1rem;
+  --radius-sheet: 1.5rem;
+  --radius-bubble: 1.125rem;
+  --radius-composer: 1.5rem;
+}
+
+/* Utility: safe-area (composer tidak tertutup keyboard / notch) */
+@utility pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@utility hairline {
+  border-color: var(--c-hairline);
 }
 
 html,
@@ -19,6 +95,59 @@ body {
 }
 
 body {
-  background: var(--color-bg);
-  color: var(--color-text);
+  background: var(--c-canvas);
+  color: var(--c-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior-y: none;
+}
+
+/* Tema sesuai preferensi sistem bila tidak ditentukan eksplisit. */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    --c-canvas: #faf7fc;
+    --c-surface: #ffffff;
+    --c-overlay: #f1ecf5;
+    --c-hairline: #e2dbe9;
+    --c-ink: #211c2b;
+    --c-ink-muted: #6b6373;
+    --c-accent: #7a4fb5;
+    --c-accent-ink: #ffffff;
+    --c-bubble-user: #eaddf5;
+    --c-danger: #a33a3a;
+    --c-success: #2f7a55;
+    color-scheme: light;
+  }
+}
+
+/* Elevasi sengaja nol: kedalaman datang dari perbedaan permukaan,
+   tidak dari drop-shadow (DESIGN.md §5). */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Hilangkan scrollbar visual di HP tanpa mematikan scroll. */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes typing-pulse {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 1;
+  }
 }
