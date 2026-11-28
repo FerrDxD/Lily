@@ -1,3 +1,6 @@
+// searchParams dipakai untuk pesan error; biarkan route ini dirender saat request.
+export const instant = false;
+
 export default async function LoginPage({
   searchParams,
 }: {
