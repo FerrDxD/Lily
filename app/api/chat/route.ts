@@ -15,7 +15,7 @@ import { NIMChatModel, ChatError } from '@/lib/model/nim';
 import { NIMEmbedder } from '@/lib/model/embed';
 import { retrieve, RetrievedMessage } from '@/lib/memory/retrieve';
 import { assembleContext } from '@/lib/memory/context';
-import { enqueueJob, processPendingJobs } from '@/lib/memory/jobs';
+import { enqueueJob, processPendingJobs, recordFailedJob } from '@/lib/memory/jobs';
 
 const bodySchema = z.object({
   message: z.string().min(1).max(4000),
@@ -26,6 +26,27 @@ const SUMMARIZE_EVERY = 30;
 const FACTS_EVERY = 20;
 const RATE_LIMIT_MAX = 60;
 const RATE_LIMIT_WINDOW_MS = 60 * 60 * 1000;
+/** Harus sama dengan vector(n) di kolom messages.embedding.*/
+const EMBED_DIM = Number(process.env.NIM_EMBED_DIM ?? 1024);
+
+/** Meng-embed satu teks; mengembalikan vektor atau penjelasan kegagalan. */
+async function tryEmbed(
+  embedder: NIMEmbedder,
+  text: string,
+  kind: 'query' | 'passage'
+): Promise<{ vector?: number[]; error?: string }> {
+  try {
+    const [vector] = await embedder.embed([text], kind);
+    if (vector.length !== EMBED_DIM) {
+      return {
+        error: `dimensi embedding ${vector.length} tidak cocok dengan kolom ${EMBED_DIM}`,
+      };
+    }
+    return { vector };
+  } catch (err: unknown) {
+    return { error: err instanceof Error ? err.message : 'embedding gagal' };
+  }
+}
 
 function sse(data: unknown): string {
   return `data: ${JSON.stringify(data)}\n\n`;
@@ -62,14 +83,21 @@ export async function POST(request: Request): Promise<Response> {
   const embedder = new NIMEmbedder();
   const model = new NIMChatModel();
 
-  // 1. Simpan pesan user + embed (passage) SEBELUM memanggil model.
+  // 1. Embed pesan user, lalu simpan pesan SEBELUM memanggil model.
+  //    Embedding yang gagal atau salah dimensi tidak boleh menghapus pesan:
+  //    pesan tetap tersimpan tanpa vektor dan masalah dicatat di /memory.
   let userRow;
+  let embedError: string | null = null;
+  const embedded = await tryEmbed(embedder, userMessage, 'passage');
+  embedError = embedded.error ?? null;
+
   try {
-    const [embedding] = await embedder.embed([userMessage], 'passage');
-    userRow = await saveMessage('user', userMessage, embedding);
+    userRow = await saveMessage('user', userMessage, embedded.vector);
   } catch {
     return NextResponse.json({ error: 'storage' }, { status: 500 });
   }
+
+  if (embedError) await recordFailedJob('embed', embedError).catch(() => {});
 
   // 2. Riwayat terbaru, fakta, ringkasan, persona aktif.
   const [recent, facts, summaries, persona] = await Promise.all([
@@ -120,9 +148,12 @@ export async function POST(request: Request): Promise<Response> {
 
       // Simpan balasan + embed saat selesai.
       if (accumulated.trim()) {
+        const assistantEmbed = await tryEmbed(embedder, accumulated, 'passage');
+        if (assistantEmbed.error) {
+          await recordFailedJob('embed', assistantEmbed.error).catch(() => {});
+        }
         try {
-          const [embedding] = await embedder.embed([accumulated], 'passage');
-          await saveMessage('assistant', accumulated, embedding);
+          await saveMessage('assistant', accumulated, assistantEmbed.vector);
         } catch {
           // gagal menyimpan balasan — pesan user tetap tersimpan
         }
@@ -132,9 +163,9 @@ export async function POST(request: Request): Promise<Response> {
     } catch (err: unknown) {
       // Simpan bagian yang sudah ter-stream bila stream terputus.
       if (accumulated.trim()) {
+        const assistantEmbed = await tryEmbed(embedder, accumulated, 'passage');
         try {
-          const [embedding] = await embedder.embed([accumulated], 'passage');
-          await saveMessage('assistant', accumulated, embedding);
+          await saveMessage('assistant', accumulated, assistantEmbed.vector);
         } catch {
           // biarkan
         }

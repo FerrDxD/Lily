@@ -70,8 +70,12 @@ export class NIMChatModel implements ChatModel {
         });
 
         for await (const chunk of stream) {
-          const delta = chunk.choices[0]?.delta?.content ?? '';
-          if (delta) yield delta;
+          const delta = chunk.choices[0]?.delta as
+            | { content?: string | null; reasoning_content?: string | null }
+            | undefined;
+          // Model reasoning di NIM mengirim isi di reasoning_content, bukan content.
+          const text = delta?.content ?? delta?.reasoning_content ?? '';
+          if (text) yield text;
         }
         return;
       } catch (err: unknown) {

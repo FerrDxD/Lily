@@ -26,6 +26,15 @@ export async function enqueueJob(kind: string): Promise<string> {
   return data.id;
 }
 
+/** Mencatat job yang gagal di luar pemroses (mis. embedding gagal),
+ *  supaya kegagalan tetap terlihat di /memory dan tidak senyap. */
+export async function recordFailedJob(kind: string, message: string): Promise<void> {
+  const sb = supabaseAdmin();
+  await sb
+    .from('memory_jobs')
+    .insert({ kind, status: 'failed', attempts: 1, last_error: message });
+}
+
 export async function getJobs(): Promise<MemoryJob[]> {
   const sb = supabaseAdmin();
   const { data, error } = await sb
@@ -135,9 +144,9 @@ export async function processPendingJobs(deps: ProcessJobsDeps): Promise<void> {
           await deps.upsertFact(f.key, f.value);
         }
         await markJobDone(job.id);
-      } else {
-        await markJobDone(job.id); // embed job handled inline di route chat
       }
+      // Job 'embed' tidak diproses di sini: embedding dilakukan inline di
+      // route chat, dan kegagalannya hanya dicatat agar terlihat di /memory.
     } catch (err: unknown) {
       await markJobFailed(job.id, err instanceof Error ? err.message : String(err));
     }
