@@ -21,15 +21,30 @@ export class NIMEmbedder implements Embedder {
   }
 
   async embed(texts: string[], kind: EmbeddingKind): Promise<number[][]> {
-    // NIM menerima parameter tambahan input_type yang tidak ada di tipe OpenAI standar.
+    // Sebagian model NIM mewajibkan input_type (mis. nemotron-embed),
+    // sebagian menolaknya. Coba dengan input_type dulu, lalu ulang tanpa
+    // itu bila model mengeluh parameternya tidak dikenal.
+    try {
+      return await this.createEmbeddings(texts, kind);
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err);
+      if (/input_type/i.test(message)) {
+        return this.createEmbeddings(texts, undefined);
+      }
+      throw err;
+    }
+  }
+
+  private async createEmbeddings(
+    texts: string[],
+    kind: EmbeddingKind | undefined
+  ): Promise<number[][]> {
     const resp = await this.client.embeddings.create({
       model: this.model(),
       input: texts,
       ...(kind ? { input_type: kind } : {}),
     } as unknown as Parameters<OpenAI['embeddings']['create']>[0]);
 
-    return resp.data.map((d) =>
-      Array.isArray(d.embedding) ? d.embedding : []
-    );
+    return resp.data.map((d) => (Array.isArray(d.embedding) ? d.embedding : []));
   }
 }
