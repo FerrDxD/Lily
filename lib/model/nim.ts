@@ -66,15 +66,13 @@ export class NIMChatModel implements ChatModel {
           })),
           stream: true,
           temperature: opts?.temperature,
-          max_tokens: opts?.maxTokens,
+          max_tokens: opts?.maxTokens ?? 2048,
         });
 
         for await (const chunk of stream) {
-          const delta = chunk.choices[0]?.delta as
-            | { content?: string | null; reasoning_content?: string | null }
-            | undefined;
-          // Model reasoning di NIM mengirim isi di reasoning_content, bukan content.
-          const text = delta?.content ?? delta?.reasoning_content ?? '';
+          const text = chunk.choices[0]?.delta?.content ?? '';
+          // Sengaja hanya content: menampilkan reasoning_content sebagai
+          // balasan membuat pengguna membaca proses berpikir model.
           if (text) yield text;
         }
         return;

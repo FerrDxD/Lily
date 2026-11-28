@@ -10,7 +10,10 @@ export async function extractFacts(
   const prompt = `Ekstrak fakta penting tentang pengguna dari obrolan berikut. Kembalikan JSON array: [{"key": "...", "value": "..."}]. Kunci dalam huruf kecil, spasi diganti underscore, tanpa penjelasan tambahan.\n\n${transcript}`;
 
   const parts: string[] = [];
-  for await (const delta of model.stream([{ role: 'user', content: prompt }])) {
+  for await (const delta of model.stream(
+    [{ role: 'user', content: prompt }],
+    { maxTokens: 1024 }
+  )) {
     parts.push(delta);
   }
 

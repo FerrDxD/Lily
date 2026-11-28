@@ -10,7 +10,10 @@ export async function summarizeMessages(
   const prompt = `Ringkas obrolan berikut dalam 3–5 kalimat. Sertakan fakta penting, emosi, keputusan, dan janji.\n\n${transcript}`;
 
   const parts: string[] = [];
-  for await (const delta of model.stream([{ role: 'user', content: prompt }])) {
+  for await (const delta of model.stream(
+    [{ role: 'user', content: prompt }],
+    { maxTokens: 1024 }
+  )) {
     parts.push(delta);
   }
 
