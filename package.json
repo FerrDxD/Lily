@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "hash": "node scripts/hash-passphrase.mjs",
     "icons": "node scripts/generate-icons.mjs",
-    "restore": "bun scripts/restore.ts"
+    "restore": "bun scripts/restore.ts",
+    "seed:persona": "bun scripts/seed-persona.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.2",

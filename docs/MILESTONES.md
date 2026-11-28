@@ -18,7 +18,7 @@ Ukuran usaha: **S** = satu sesi kerja, **M** = beberapa sesi, **L** = perlu dipe
 | M2 | Memori | L | M1 | selesai (runner tes belum) |
 | M3 | HP / PWA | S | M1 | selesai (verifikasi perangkat asli pending) |
 | M4 | Pengaman | S | M2 | selesai (uji restore & cron nyata pending) |
-| M5 | Persona final | M | M1 | belum |
+| M5 | Persona final | M | M1 | sebagian (wawancara + editor siap; iterasi pemilik berjalan) |
 
 Catatan urutan:
 
