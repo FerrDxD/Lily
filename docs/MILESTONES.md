@@ -32,14 +32,14 @@ Catatan urutan:
 
 Tujuan: repo dan lingkungan siap, bisa di-deploy, akses terkunci.
 
-- [ ] Repo dibuat, `.gitignore` mencakup `.env`, `node_modules`, `.next`
-- [ ] Next.js + TypeScript strict + Tailwind terpasang
-- [ ] Supabase project dibuat; migrasi awal dijalankan (semua tabel di ARCHITECT §5)
-- [ ] pgvector aktif; index embedding dibuat
-- [ ] Halaman `/login` + route `/api/login` + `proxy.ts` cookie
-- [ ] Env lengkap di Vercel dan `.env.example`
-- [ ] Deploy pertama berhasil; `/login` bisa diakses dari HP
-- [ ] `AGENTS.md` diperbarui dengan perintah yang benar-benar ada
+- [x] Repo dibuat, `.gitignore` mencakup `.env`, `node_modules`, `.next`
+- [x] Next.js + TypeScript strict + Tailwind terpasang
+- [x] Supabase project dibuat; migrasi awal dijalankan (semua tabel di ARCHITECT §5)
+- [x] pgvector aktif; index embedding dibuat
+- [x] Halaman `/login` + route `/api/login` + `proxy.ts` cookie
+- [x] Env lengkap di Vercel dan `.env.example`
+- [ ] Deploy pertama berhasil; `/login` bisa diakses dari HP (butuh Vercel + env nyata)
+- [x] `AGENTS.md` diperbarui dengan perintah yang benar-benar ada
 
 **Selesai bila:** membuka domain dari HP memunculkan login, dan setelah passphrase benar masuk ke halaman kosong yang terlindungi.
 
