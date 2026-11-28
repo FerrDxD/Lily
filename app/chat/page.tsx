@@ -63,7 +63,14 @@ export default function ChatPage() {
       const res = await fetch(`${API_HISTORY}?limit=50`);
       if (!res.ok || !active) return;
       const data = await res.json();
-      if (active) setMessages((data.messages ?? []).reverse());
+      if (active) {
+        // Urutkan lama di atas, baru di bawah (mirip aplikasi chat umum).
+        setMessages(
+          [...(data.messages ?? [])].sort(
+            (a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
+          )
+        );
+      }
     })();
 
     return () => {
