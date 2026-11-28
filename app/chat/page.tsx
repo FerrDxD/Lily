@@ -21,6 +21,19 @@ const MENU_ITEMS = [
   { href: '/persona', label: 'persona' },
 ];
 
+// Render teks dengan penanda italic *kata* atau _kata_ ke <em>.
+// Cocok dengan pola teks yang umum dipakai dalam respons LLM.
+function parseItalic(text: string): React.ReactNode[] {
+  const parts = text.split(/(\*[^*]+?\*|_[^_]+?_)/g);
+  return parts.map((part, i) => {
+    const isItalic =
+      part.length > 2 &&
+      ((part.startsWith('*') && part.endsWith('*')) ||
+        (part.startsWith('_') && part.endsWith('_')));
+    return isItalic ? <em key={i}>{part.slice(1, -1)}</em> : part;
+  });
+}
+
 export default function ChatPage() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState('');
@@ -288,7 +301,7 @@ export default function ChatPage() {
               m.role === 'user' ? (
                 <div key={m.id} className="flex w-full justify-end">
                   <div className="max-w-[78%] rounded-bubble rounded-br-[6px] bg-bubble-user px-4 py-3 text-body leading-relaxed break-words text-ink">
-                    {m.content}
+                    {parseItalic(m.content)}
                   </div>
                 </div>
               ) : (
@@ -297,7 +310,7 @@ export default function ChatPage() {
                     aria-live="polite"
                     className="max-w-[78%] rounded-bubble rounded-bl-[6px] bg-surface px-4 py-3 text-body leading-relaxed break-words text-ink"
                   >
-                    {m.content}
+                    {parseItalic(m.content)}
                   </div>
                 </div>
               )
