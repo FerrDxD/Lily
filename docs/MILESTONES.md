@@ -66,16 +66,16 @@ Tujuan: dia bisa diajak ngobrol, dari HP, dengan persona tetap.
 
 Tujuan: dia ingat fakta dan cerita lama.
 
-- [ ] Embedding pesan saat disimpan (`passage`)
-- [ ] Retrieval saat membalas (`query`, top 8, skor minimum, dedup)
-- [ ] RPC `match_messages` + index HNSW
-- [ ] Perakit konteks: persona + fakta + ringkasan + retrieval + 20 pesan terakhir
-- [ ] Batas token dan urutan pembuangan yang jelas
-- [ ] Ringkasan otomatis tiap ~30 pesan
-- [ ] Ekstraksi fakta tiap ~20 pesan (JSON tervalidasi)
-- [ ] `memory_jobs`: enqueue, proses, retry, status
-- [ ] `/memory`: fakta (bisa hapus), ringkasan, status job
-- [ ] Test: konteks, retrieval, fakta, route gagal-model
+- [x] Embedding pesan saat disimpan (`passage`)
+- [x] Retrieval saat membalas (`query`, top 8, skor minimum, dedup vs 20 terakhir)
+- [x] RPC `match_messages` + index HNSW
+- [x] Perakit konteks: persona + fakta + ringkasan + retrieval + 20 pesan terakhir
+- [x] Batas token dan urutan pembuangan yang jelas
+- [x] Ringkasan otomatis tiap ~30 pesan
+- [x] Ekstraksi fakta tiap ~20 pesan (JSON tervalidasi)
+- [x] `memory_jobs`: enqueue, proses, retry, status
+- [x] `/memory`: fakta (bisa hapus), ringkasan, status job
+- [ ] Test: konteks, retrieval, fakta, route gagal-model (belum ada runner tes)
 
 **Selesai bila:** menyebut fakta baru → muncul di `/memory`; menyebut topik dari ≥ 30 pesan lalu → balasan memuat detail yang benar; mematikan model saat job berjalan → job tercatat gagal dan di-retry.
 
