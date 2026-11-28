@@ -22,9 +22,10 @@ Repo belum di-scaffold. Setelah M0 selesai, perintah standar:
 bun install
 bun dev          # localhost:3000
 bun build
-bun test
+bun start
 bun lint
-bun typecheck
+bun typecheck    # tsc --noEmit
+bun run hash "passphrase"  # buat APP_PASSPHRASE_HASH
 ```
 
 Jangan menambah script baru tanpa memperbarui bagian ini.

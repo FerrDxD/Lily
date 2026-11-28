@@ -49,14 +49,14 @@ Tujuan: repo dan lingkungan siap, bisa di-deploy, akses terkunci.
 
 Tujuan: dia bisa diajak ngobrol, dari HP, dengan persona tetap.
 
-- [ ] Interface `ChatModel` + implementasi NIM (`lib/model/nim.ts`)
-- [ ] Retry + backoff untuk 429/timeout, error dipetakan ke kode internal
-- [ ] `persona/character.md` versi awal (sementara, hasil wawancara menyusul)
-- [ ] Route `/api/chat` streaming; pesan user disimpan sebelum model dipanggil
-- [ ] Balasan disimpan saat selesai; stream terputus tetap menyimpan sebagian
-- [ ] UI chat sesuai DESIGN (bubble, composer, indikator menulis, error bar)
-- [ ] `/api/history` memuat pesan terakhir saat halaman dibuka
-- [ ] Uji di HP: kirim, terima, scroll, keyboard tidak menutupi composer
+- [x] Interface `ChatModel` + implementasi NIM (`lib/model/nim.ts`)
+- [x] Retry + backoff untuk 429/timeout, error dipetakan ke kode internal
+- [x] `persona/character.md` versi awal (sementara, hasil wawancara menyusul)
+- [x] Route `/api/chat` streaming; pesan user disimpan sebelum model dipanggil
+- [x] Balasan disimpan saat selesai; stream terputus tetap menyimpan sebagian
+- [x] UI chat sesuai DESIGN (bubble, composer, indikator menulis, error bar)
+- [x] `/api/history` memuat pesan terakhir saat halaman dibuka
+- [ ] Uji di HP: kirim, terima, scroll, keyboard tidak menutupi composer (butuh deploy Vercel + Supabase nyata)
 
 **Selesai bila:** dari HP, obrolan 20 pesan berturut-turut berjalan tanpa error mentah, dan setelah refresh pesan masih ada.
 
