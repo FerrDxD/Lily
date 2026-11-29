@@ -233,7 +233,7 @@ export default function ChatPage() {
 
   return (
     <div className="flex min-h-dvh justify-center bg-canvas text-ink">
-      <div className="relative flex w-full max-w-[480px] flex-col bg-canvas pt-safe pb-safe">
+      <div className="relative flex w-full max-w-[480px] flex-col bg-canvas pt-safe pb-safe page-enter">
         <header className="sticky top-0 z-30 flex h-14 w-full items-center justify-between gap-3 border-b border-hairline bg-canvas px-4">
           <div className="flex items-center gap-3">
             <span className="flex h-9 w-9 items-center justify-center rounded-full bg-bubble-user font-display text-label font-semibold text-accent">

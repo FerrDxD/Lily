@@ -13,7 +13,7 @@ export default async function LoginPage({
 
   return (
     <main className="flex min-h-dvh items-center justify-center bg-canvas px-6 pt-safe pb-safe">
-      <div className="flex w-full max-w-[342px] flex-col items-center">
+      <div className="flex w-full max-w-[342px] flex-col items-center page-enter">
         <div className="mb-10 flex flex-col items-center">
           <div className="relative mb-6 flex h-6 w-6 items-center justify-center">
             <span className="h-2.5 w-2.5 rounded-full bg-accent" />

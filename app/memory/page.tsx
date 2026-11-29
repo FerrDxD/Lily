@@ -81,7 +81,7 @@ export default function MemoryPage() {
 
   return (
     <div className="flex min-h-dvh justify-center bg-canvas text-ink">
-      <div className="flex w-full max-w-[480px] flex-col bg-canvas pt-safe pb-safe">
+      <div className="flex w-full max-w-[480px] flex-col bg-canvas pt-safe pb-safe page-enter">
         <TopBar
           title="memori"
           backHref="/chat"
