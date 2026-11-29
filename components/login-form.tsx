@@ -1,17 +1,31 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { IconEye, IconEyeOff } from '@/components/icon';
 
 export function LoginForm({
   hasError,
-  csrfToken,
 }: {
   hasError: string | null;
-  csrfToken: string;
 }) {
   const [visible, setVisible] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [csrfToken, setCsrfToken] = useState<string>('');
+  const [csrfLoaded, setCsrfLoaded] = useState(false);
+
+  // Ambil CSRF token dari route handler saat komponen montir.
+  useEffect(() => {
+    fetch('/api/csrf-token')
+      .then((res) => res.json())
+      .then((data) => {
+        setCsrfToken(data.csrfToken);
+        setCsrfLoaded(true);
+      })
+      .catch(() => {
+        // Jika gagal, tetap lanjutkan tanpa CSRF (form akan ditolak server)
+        setCsrfLoaded(true);
+      });
+  }, []);
 
   return (
     <form
@@ -62,7 +76,7 @@ export function LoginForm({
 
       <button
         type="submit"
-        disabled={busy}
+        disabled={busy || !csrfLoaded}
         className="flex h-12 w-full items-center justify-center rounded-full bg-accent text-label font-medium text-accent-ink transition-opacity active:opacity-85 disabled:opacity-70"
       >
         {busy ? 'membuka ruang…' : 'buka ruang'}
