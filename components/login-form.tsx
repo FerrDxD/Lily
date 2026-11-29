@@ -1,9 +1,15 @@
 'use client';
 
 import { useState } from 'react';
-import { IconEye, IconEyeOff } from './icon';
+import { IconEye, IconEyeOff } from '@/components/icon';
 
-export function LoginForm({ hasError }: { hasError: string | null }) {
+export function LoginForm({
+  hasError,
+  csrfToken,
+}: {
+  hasError: string | null;
+  csrfToken: string;
+}) {
   const [visible, setVisible] = useState(false);
   const [busy, setBusy] = useState(false);
 
@@ -14,6 +20,12 @@ export function LoginForm({ hasError }: { hasError: string | null }) {
       onSubmit={() => setBusy(true)}
       className="flex w-full flex-col gap-4"
     >
+      <input
+        type="hidden"
+        name="csrf_token"
+        value={csrfToken}
+      />
+
       <div className="relative w-full">
         <input
           name="passphrase"
@@ -38,6 +50,10 @@ export function LoginForm({ hasError }: { hasError: string | null }) {
         <p role="alert" className="text-meta text-danger">
           terlalu banyak percobaan. tunggu sebentar, lalu coba lagi.
         </p>
+      ) : hasError === 'csrf' ? (
+        <p role="alert" className="text-meta text-danger">
+          sesi tidak valid. silakan muat ulang halaman dan coba lagi.
+        </p>
       ) : hasError ? (
         <p role="alert" className="text-meta text-danger">
           passphrase tidak cocok. coba lagi ya.
@@ -47,7 +63,7 @@ export function LoginForm({ hasError }: { hasError: string | null }) {
       <button
         type="submit"
         disabled={busy}
-        className="flex h-12 w-full items-center justify-center rounded-full bg-accent text-label font-medium text-accent-ink transition-opacity duration-150 active:opacity-85 disabled:opacity-70"
+        className="flex h-12 w-full items-center justify-center rounded-full bg-accent text-label font-medium text-accent-ink transition-opacity active:opacity-85 disabled:opacity-70"
       >
         {busy ? 'membuka ruang…' : 'buka ruang'}
       </button>

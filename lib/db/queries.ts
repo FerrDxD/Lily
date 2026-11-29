@@ -2,6 +2,8 @@ import 'server-only';
 
 import { supabaseAdmin } from './client';
 
+const MAX_LOGIN_ATTEMPTS = 5;
+
 export type MessageRow = {
   id: string;
   role: 'user' | 'assistant';
@@ -255,7 +257,17 @@ export async function getAllSummaries(): Promise<SummaryRow[]> {
   }));
 }
 
-/** Kuota berbasis jendela tetap di DB, bukan memori proses (AGENTS.md §8). */
+/** Kuota berbasis jendela tetap di DB, bukan memori proses (AGENTS.md §8).
+ *
+ * Menggunakan fungsi PostgreSQL `increment_rate_limit` yang melakukan
+ * INSERT ... ON CONFLICT DO UPDATE SET count = count + 1 secara atomik,
+ * sehingga tidak ada race condition read-modify-write antara concurrent
+ * requests.
+ *
+ * Gagal tertutup (fail-closed): jika DB error atau fungsi RPC gagal,
+ * rate limit tetap ditegakkan (return false) agar tidak terjadi bypass
+ * kuota saat gangguan database.
+ */
 export async function consumeQuota(
   key: string,
   max: number,
@@ -264,22 +276,20 @@ export async function consumeQuota(
   const sb = supabaseAdmin();
   const windowStart = new Date(Math.floor(Date.now() / windowMs) * windowMs).toISOString();
 
-  const { data: existing } = await sb
-    .from('rate_limits')
-    .select('count')
-    .eq('key', key)
-    .eq('window_start', windowStart)
+  const { data, error } = await sb
+    .rpc('increment_rate_limit', {
+      p_key: key,
+      p_window_start: windowStart,
+      p_max: max,
+    })
     .maybeSingle();
 
-  const next = (existing?.count ?? 0) + 1;
+  if (error) {
+    // Gagal tertutup: anggap kuota telah tercapai sehingga request ditolak.
+    return false;
+  }
 
-  const { error } = await sb
-    .from('rate_limits')
-    .upsert({ key, window_start: windowStart, count: next }, { onConflict: 'key,window_start' });
-
-  if (error) return true;
-
-  return next <= max;
+  return data === true;
 }
 
 export async function countLoginAttempts(ip: string, windowMs: number): Promise<number> {
@@ -291,7 +301,10 @@ export async function countLoginAttempts(ip: string, windowMs: number): Promise<
     .eq('ip', ip)
     .gt('attempted_at', since);
 
-  if (error) return 0;
+  if (error) {
+    // Gagal tertutup: anggap kuota login telah tercapai sehingga request ditolak.
+    return MAX_LOGIN_ATTEMPTS;
+  }
 
   return count ?? 0;
 }
