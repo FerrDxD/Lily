@@ -5,7 +5,7 @@
 -- keduanya menulis count+1, dan keduanya melewati pengecekan batas.
 --
 -- Fungsi ini melakukan INSERT ... ON CONFLICT DO UPDATE SET count = count + 1
-# secara atomik di level PostgreSQL, sehingga tidak ada jendela race condition.
+-- secara atomik di level PostgreSQL, sehingga tidak ada jendela race condition.
 
 create or replace function increment_rate_limit(
   p_key text,
