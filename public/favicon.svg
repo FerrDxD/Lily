@@ -5,32 +5,21 @@
       <stop offset="50%" stop-color="#C79BE8"/>
       <stop offset="100%" stop-color="#F0C4FF"/>
     </linearGradient>
-    <filter id="glow">
-      <feGaussianBlur stdDeviation="8" result="coloredBlur"/>
-      <feMerge>
-        <feMergeNode in="coloredBlur"/>
-        <feMergeNode in="SourceGraphic"/>
-      </feMerge>
-    </filter>
   </defs>
-
-  <!-- Latar gelap -->
-  <rect width="512" height="512" fill="#100E14"/>
 
   <!-- Bintang di dahi -->
   <path d="M256 142 L273 189 L322 193 L287 221 L300 263 L256 238 L212 263 L225 221 L190 193 L239 189 L256 142 Z" fill="#100E14"/>
 
-  <!-- Siluet kepala Lily -->
+  <!-- Siluet kepala -->
   <path d="M256 120 C180 120 130 180 130 260 C130 340 190 400 256 400 C322 400 382 340 382 260 C382 180 332 120 256 120 Z" fill="url(#grad)"/>
 
-  <!-- Rambut -->
-  <path d="M130 260 C130 340 190 400 256 400 C322 400 382 340 382 260 C382 180 332 120 256 120 C180 120 130 180 130 260 Z" fill="url(#grad)"/>
-  <path d="M256 120 C180 120 130 180 130 260 L256 260 Z" fill="#100E14"/>
-  <path d="M256 120 C332 120 382 180 382 260 L256 260 Z" fill="#100E14"/>
+  <!-- Ramput di sisi kanan -->
+  <path d="M382 260 C382 180 332 120 256 120 C256 120 256 260 256 260 C256 260 382 260 382 260 Z" fill="#100E14"/>
+  <path d="M256 120 C332 120 382 180 382 260 C382 260 256 260 256 260 C256 260 256 120 256 120 Z" fill="url(#grad)"/>
 
   <!-- Cincan di sekitar -->
   <path d="M110 260 Q256 100 402 260 Q256 420 110 260 Z" fill="none" stroke="#E0B6FF" stroke-width="25" stroke-linecap="round"/>
 
   <!-- Sentuhan cahaya -->
-  <circle cx="220" cy="200" r="20" fill="#FFFFFF" opacity="0.6"/>
+  <circle cx="220" cy="200" r="20" fill="#FFFFFF" opacity="0.7"/>
 </svg>
