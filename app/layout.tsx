@@ -17,7 +17,7 @@ const display = Noto_Serif({
 });
 
 export const metadata: Metadata = {
-  title: 'Companion',
+  title: 'Lily Chat',
   description: 'Ruang obrolan pribadi.',
   manifest: '/manifest.webmanifest',
   icons: [
@@ -35,7 +35,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: 'black-translucent',
-    title: 'Companion',
+    title: 'Lily Chat',
   },
 };
 
