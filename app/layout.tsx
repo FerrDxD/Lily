@@ -20,6 +20,18 @@ export const metadata: Metadata = {
   title: 'Companion',
   description: 'Ruang obrolan pribadi.',
   manifest: '/manifest.webmanifest',
+  icons: [
+    {
+      url: '/favicon.svg',
+      sizes: 'any',
+      type: 'image/svg+xml',
+    },
+    {
+      url: '/icon.svg',
+      sizes: '512x512',
+      type: 'image/png',
+    },
+  ],
   appleWebApp: {
     capable: true,
     statusBarStyle: 'black-translucent',
